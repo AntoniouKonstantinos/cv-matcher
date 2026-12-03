@@ -1,14 +1,25 @@
+import asyncio
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.database import init_db
+from app.matching import get_model
 from app.routers import resumes, jobs, matches
+from app.seed import seed_skills
+
+DEFAULT_ORIGINS = "http://localhost:5173,http://localhost:3000"
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("CORS_ORIGINS", DEFAULT_ORIGINS).split(",")
+    if origin.strip()
+]
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await init_db()
+    await seed_skills()
+    await asyncio.to_thread(get_model)
     yield
 
 
@@ -21,7 +32,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

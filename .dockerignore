@@ -1,0 +1,10 @@
+.git
+.venv
+frontend
+tests
+instance
+uploads
+screenshots
+__pycache__
+*.pyc
+.env

@@ -3,7 +3,10 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-RUN useradd -m -u 1000 user
+RUN useradd -m -u 1000 user \
+    && mkdir -p /home/user/app/instance /home/user/app/uploads \
+    && chown -R user:user /home/user
+
 USER user
 ENV PATH="/home/user/.local/bin:$PATH"
 
